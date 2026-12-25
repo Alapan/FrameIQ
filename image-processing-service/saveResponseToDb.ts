@@ -1,18 +1,18 @@
-import { Firestore } from '@google-cloud/firestore';
-
+import { db } from './dbConfig';
 interface Image {
   name: string;
   contentType: string;
 };
 
-const db = new Firestore({
-  projectId: process.env.GOOGLE_CLOUD_PROJECT,
-  databaseId: process.env.FIRESTORE_DB,
-});
+// uploads/<ID>/<file_name> => ID
+const getDocumentId = (objectName: string): string => {
+  return objectName.split('/')[1];
+};
 
 async function saveResponseToDb(image: Image, aiResponse: string): Promise<void> {
   try {
-    const docRef = db.collection('image_analysis_results').doc();
+    const documentId = getDocumentId(image.name);
+    const docRef = db.collection('image_analysis_results').doc(documentId);
     await docRef.set({
       name: image.name,
       contentType: image.contentType,

@@ -25,8 +25,8 @@ app.post('/uploads/sign', async (req: Request, res: Response) => {
     });
   }
 
-  const signedUrl = await generateUploadSignedUrl(filename);
-  return res.json({ signedUrl });
+  const result = await generateUploadSignedUrl(filename, 'image/jpeg');
+  return res.json({ signedUrl: result?.url, uploadId: result?.uploadId });
 });
 
 app.listen(PORT, () => {

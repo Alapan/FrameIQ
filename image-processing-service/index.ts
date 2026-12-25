@@ -2,6 +2,7 @@ import express, {Request, Response} from 'express';
 import cors from 'cors';
 import { analyseImage } from './analyseImage';
 import { saveResponseToDb } from './saveResponseToDb';
+import { getDocumentById } from './db';
 
 const app = express();
 
@@ -9,6 +10,27 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 9000;
+
+app.get('/image/:imageId', async (req: Request, res: Response) => {
+  try {
+    const imageId = req.params.imageId as string;
+    if (!imageId) {
+      return res.status(400).json({ error: 'No document ID provided! '});
+    }
+
+    const result = await getDocumentById(imageId);
+
+    if (!result) {
+      return res.status(404).json({ error: 'No image found in database with given ID! '});
+    }
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error(`Error in fetching image: ${error}`);
+
+    return res.status(500).json({ error: `Internal server error! - ${error}`});
+  }
+});
 
 app.post('/image-processing', async (req: Request, res: Response) => {
   try{
@@ -22,7 +44,7 @@ app.post('/image-processing', async (req: Request, res: Response) => {
 
     const pubSubMessage = req.body.message;
     const data = pubSubMessage.data ? JSON.parse(Buffer.from(pubSubMessage.data, 'base64').toString().trim()): null;
-    console.log(`Received image data: ${data}`);
+    console.log(`Received image data: ${JSON.stringify(data)}`);
 
     const aiResponse = await analyseImage({
       bucket: data?.bucket,

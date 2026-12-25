@@ -1,4 +1,6 @@
-async function uploadImageToBucket(file: File) {
+import { SignedUrlResponse } from "../types";
+
+async function uploadImageToBucket(file: File): Promise<SignedUrlResponse> {
   const options = {
     method: 'POST',
     headers: {
@@ -6,11 +8,11 @@ async function uploadImageToBucket(file: File) {
     },
     body: JSON.stringify({
       filename: file?.name,
-      contentType: file?.type
+      contentType: file?.type,
     }),
   }
 
-  fetch(`${process.env.NEXT_PUBLIC_SIGNED_SERVICE_BASE_URL}/uploads/sign`, options)
+   return fetch(`${process.env.NEXT_PUBLIC_SIGNED_SERVICE_BASE_URL}/uploads/sign`, options)
     .then(response => response.json())
     .then(async data => {
       await fetch(data.signedUrl, {
@@ -20,7 +22,8 @@ async function uploadImageToBucket(file: File) {
         },
         body: file,
       });
-      console.log('File uploaded successfully!');
+
+      return data;
     })
     .catch(error => {
       throw new Error(`Error in uploading file to bucket! ${error}`);

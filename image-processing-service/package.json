@@ -13,7 +13,6 @@
   "type": "module",
   "main": "index.ts",
   "scripts": {
-    "test": "npm run test",
     "start": "tsx watch index.ts"
   },
   "devDependencies": {

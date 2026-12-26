@@ -5,35 +5,41 @@ import FileUploadInput from "../FileUploadInput/FileUploadInput";
 import ImagePreview from "../ImagePreview/ImagePreview";
 import Button from "../Button/Button";
 import uploadImageToBucket from "@/app/helpers/uploadImageToBucket";
+import Spinner from "../Spinner/Spinner";
 
 interface ImageUploadSectionProps {
   updateImageId: (id: string) => void;
-  fetchImageData: () => void;
 };
 
 const ImageUploadSection = ({
   updateImageId
 }: ImageUploadSectionProps) => {
   const [file, setFile] = useState<File | null>(null);
-  const [isButtonDisabled, setIsButtonDisabled] = useState<boolean>(true);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const updateFile = (file: File | null) => {
     if (!file) return;
 
     setFile(file);
-    setIsButtonDisabled(false);
   };
 
-  const onClick = async() => {
+  const onClick = async () => {
     if (!file) return;
+    setIsLoading(true);
     await uploadImageToBucket(file)
       .then((data) => {
         updateImageId(data.uploadId);
-        setIsSuccess(true)
+        setIsSuccess(true);
       })
-      .catch(() => setIsError(true));
+      .catch((error) => {
+        console.error(error);
+        setIsError(true);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      })
   };
 
   return (
@@ -46,7 +52,8 @@ const ImageUploadSection = ({
       </p>
       <FileUploadInput label="Upload your image here" onFileSelect={updateFile} file={file}/>
       <ImagePreview file={file} />
-      <Button label={'Upload'} onClick={onClick} disabled={isButtonDisabled} variant={'primary'}/>
+      <Button label={'Upload'} onClick={onClick} disabled={!file} variant={'primary'}/>
+      {isLoading && <Spinner />}
       {isSuccess && (
         <p className="text-green-500">Image uploaded successfully!</p>
       )}

@@ -22,6 +22,7 @@ const Button = ({ label, onClick, variant, disabled }: ButtonProps) => {
         ${buttonVariants[variant]}
         ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`
       }
+      aria-label={label}
     >
       {label}
     </button>

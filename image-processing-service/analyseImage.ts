@@ -1,8 +1,5 @@
-import { GoogleGenAI } from '@google/genai';
 import 'dotenv/config';
-
-const GOOGLE_CLOUD_PROJECT = process.env.GOOGLE_CLOUD_PROJECT;
-const GOOGLE_CLOUD_LOCATION = process.env.GOOGLE_CLOUD_LOCATION || 'global';
+import { client } from './getGenAIClient';
 
 type ImageMimeType = 'image/jpeg' | 'image/png' | 'image/gif' | 'image/bmp' | 'image/webp';
 
@@ -13,12 +10,6 @@ interface Image {
 }
 
 async function analyseImage(imageData: Image): Promise<string> {
-  const client = new GoogleGenAI({
-    vertexai: true,
-    project: GOOGLE_CLOUD_PROJECT,
-    location: GOOGLE_CLOUD_LOCATION,
-  });
-
   const uri = `gs://${imageData.bucket}/${imageData.name}`;
   const image = {
     fileData: {

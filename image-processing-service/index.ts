@@ -2,7 +2,8 @@ import express, {Request, Response} from 'express';
 import cors from 'cors';
 import { analyseImage } from './analyseImage';
 import { saveResponseToDb } from './saveResponseToDb';
-import { getDocumentById } from './db';
+import { getDocumentById, getDocumentsByPrompt } from './db';
+import { generateVectorEmbeddings } from './generateVectorEmbeddings';
 
 const app = express();
 
@@ -26,9 +27,32 @@ app.get('/image/:imageId', async (req: Request, res: Response) => {
 
     return res.status(200).json(result);
   } catch (error) {
-    console.error(`Error in fetching image: ${error}`);
-
     return res.status(500).json({ error: `Internal server error! - ${error}`});
+  }
+});
+
+app.get('/search/:prompt', async (req: Request, res: Response) => {
+  try {
+    const prompt = req.params.prompt as string;
+
+    if (!prompt) {
+      return res.status(400).json({ error: 'No prompt found! '});
+    }
+
+    const { embeddings } = await generateVectorEmbeddings(prompt) || [];
+    const promptEmbedding = embeddings?.[0]?.values;
+
+    if (!promptEmbedding) {
+      return res.status(400).json({ error: 'Failed to generate query embedding '})
+    }
+
+    const results = await getDocumentsByPrompt(promptEmbedding)
+
+    return res.status(200).json({ results })
+
+
+  } catch (error) {
+    return res.status(500).json({ error: `Error in search!: ${error}`});
   }
 });
 
